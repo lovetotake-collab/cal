@@ -1269,7 +1269,7 @@
         }
 
         // =========================================================================
-        // [Module 3] 간단 타점 계산기 (삼시확 50%~60% 기준폭 공식 동기화 + F존 + 고점~저점 타점)
+        // [Module 3] 간단 타점 계산기 (삼시확·HTS 50%~60% 원값 기준폭 공식 동기화 + F존 + 고점~저점 타점)
         // =========================================================================
 
         let isManualWidth = false;
@@ -1291,9 +1291,9 @@
 
             if (highPrice > 0 && lowPrice > 0 && highPrice > lowPrice) {
                 const hlRange = highPrice - lowPrice;
-                const p50 = adjustPrice(highPrice - (hlRange * 0.50), true);
-                const p60 = adjustPrice(highPrice - (hlRange * 0.60), true);
-                const width = p60 > 0 ? ((p50 - p60) / p60) * 100 : 0;
+                const raw50 = highPrice - (hlRange * 0.50);
+                const raw60 = highPrice - (hlRange * 0.60);
+                const width = raw60 > 0 ? ((raw50 - raw60) / raw60) * 100 : 0;
 
                 isManualWidth = false;
                 autoWidthRaw = width;
