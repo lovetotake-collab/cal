@@ -845,11 +845,13 @@
             return 1000;
         }
 
-        // 호가 보정 함수 (매수: 1호가 위 올림 / 매도: 1호가 아래 내림)
+        // 호가 보정 함수 (매수: 1호가 위 올림 / 매도: 1호가 아래 내림 + 부동소수점 오차 보정)
         function adjustPrice(price, isBuy = true) {
-            if (!price || price <= 0) return 0;
-            const tick = getTickSize(price);
-            return isBuy ? Math.ceil(price / tick) * tick : Math.floor(price / tick) * tick;
+            if (!price || !Number.isFinite(price) || price <= 0) return 0;
+            const safePrice = Number(price.toFixed(6));
+            const tick = getTickSize(safePrice);
+            const steps = Number((safePrice / tick).toFixed(6));
+            return isBuy ? Math.ceil(steps) * tick : Math.floor(steps) * tick;
         }
 
         // 1유닛 기준금액 입력 핸들러
@@ -1267,7 +1269,7 @@
         }
 
         // =========================================================================
-        // [Module 3] 간단 타점 계산기 (삼시확 40%~50% 기준폭 공식 동기화 + F존 + 고점~저점 타점)
+        // [Module 3] 간단 타점 계산기 (삼시확 50%~60% 기준폭 공식 동기화 + F존 + 고점~저점 타점)
         // =========================================================================
 
         let isManualWidth = false;
@@ -1289,9 +1291,9 @@
 
             if (highPrice > 0 && lowPrice > 0 && highPrice > lowPrice) {
                 const hlRange = highPrice - lowPrice;
-                const p40 = adjustPrice(highPrice - (hlRange * 0.382), true);
                 const p50 = adjustPrice(highPrice - (hlRange * 0.50), true);
-                const width = p50 > 0 ? ((p40 - p50) / p50) * 100 : 0;
+                const p60 = adjustPrice(highPrice - (hlRange * 0.60), true);
+                const width = p60 > 0 ? ((p50 - p60) / p60) * 100 : 0;
 
                 isManualWidth = false;
                 autoWidthRaw = width;
