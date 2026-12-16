@@ -23,6 +23,7 @@
             --color-green: #22c55e;
             --color-red: #ef4444;
             --color-cyan: #38bdf8;
+            --color-amber: #f59e0b;
         }
 
         * {
@@ -547,9 +548,11 @@
         }
 
         .out-box {
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             flex: 1;
             min-width: 120px;
@@ -557,6 +560,82 @@
             background: rgba(255, 255, 255, 0.03);
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+        }
+
+        .out-box:hover {
+            border-color: rgba(148, 163, 184, 0.45);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .out-box:active {
+            transform: scale(0.985);
+        }
+
+        .out-box::after {
+            content: "복사됨";
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #86efac;
+            background: rgba(20, 83, 45, 0.92);
+            border: 1px solid rgba(34, 197, 94, 0.55);
+            padding: 2px 6px;
+            border-radius: 4px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+        }
+
+        /* 돌파고점 전용 구분선 및 강조 카드 */
+        .out-divider {
+            width: 2px;
+            align-self: stretch;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.7), rgba(245, 158, 11, 0.12));
+            border-radius: 2px;
+            margin: 4px 2px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 860px) {
+            .out-divider {
+                width: 100%;
+                height: 1px;
+                margin: 2px 0;
+                background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.7), rgba(245, 158, 11, 0.12));
+            }
+        }
+
+        .out-box-breakout {
+            background: rgba(245, 158, 11, 0.10);
+            border: 1.5px solid rgba(245, 158, 11, 0.65);
+            box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.08);
+        }
+
+        .out-box-breakout:hover {
+            border-color: #fbbf24;
+            background: rgba(245, 158, 11, 0.16);
+        }
+
+        .out-box.copied {
+            border-color: var(--color-green);
+            background: rgba(34, 197, 94, 0.14);
+        }
+
+        .out-box.copied::after {
+            opacity: 1;
+        }
+
+        .out-box-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .out-box-label {
@@ -565,9 +644,33 @@
             color: var(--text-sub);
         }
 
+        .breakout-label {
+            color: #fde68a;
+        }
+
+        .breakout-badge {
+            font-size: 0.66rem;
+            font-weight: 900;
+            color: #0f172a;
+            background: var(--color-amber);
+            padding: 2px 6px;
+            border-radius: 999px;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
         .out-box-val {
             font-size: 1.4rem;
             font-weight: 900;
+        }
+
+        .out-box-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #fcd34d;
+            opacity: 0.92;
+            margin-top: -4px;
+            white-space: nowrap;
         }
 
         .txt-yellow { color: var(--color-yellow); }
@@ -578,6 +681,7 @@
         .txt-cyan { color: var(--color-cyan); }
         .txt-orange { color: #f97316; }
         .txt-pink { color: #f472b6; }
+        .txt-amber { color: #fbbf24; }
     </style>
 </head>
 <body>
@@ -661,7 +765,10 @@
 
         <!-- 4. 간단 계산기 패널 -->
         <div class="panel full-width">
-            <div class="panel-header header-calc">🧮 간단 타점 계산기</div>
+            <div class="panel-header header-calc">
+                <span>🧮 간단 타점 계산기</span>
+                <span class="panel-mode-hint">💡 타점 클릭 시 가격 숫자 복사</span>
+            </div>
 
             <div class="calc-inputs">
                 <!-- F존 기준고가 입력란 -->
@@ -711,7 +818,7 @@
                 </div>
             </div>
 
-            <!-- 2단 출력: 삼시확 매도 타점 -->
+            <!-- 2단 출력: 삼시확 매도 타점 + 돌파고점 -->
             <div class="calc-outputs">
                 <div class="out-box">
                     <span class="out-box-label">25% 반등</span>
@@ -728,6 +835,15 @@
                 <div class="out-box">
                     <span class="out-box-label">66% 반등</span>
                     <span class="out-box-val txt-green" id="out-66p">0원</span>
+                </div>
+                <div class="out-divider" aria-hidden="true"></div>
+                <div class="out-box out-box-breakout">
+                    <div class="out-box-label-row">
+                        <span class="out-box-label breakout-label">돌파고점</span>
+                        <span class="breakout-badge">고점+기본폭</span>
+                    </div>
+                    <span class="out-box-val txt-amber" id="out-breakout">0원</span>
+                    <span class="out-box-sub" id="out-breakout-sub">고점·기본폭 입력 대기</span>
                 </div>
             </div>
 
@@ -1269,7 +1385,7 @@
         }
 
         // =========================================================================
-        // [Module 3] 간단 타점 계산기 (삼시확·HTS 50%~60% 원값 기준폭 공식 동기화 + F존 + 고점~저점 타점)
+        // [Module 3] 간단 타점 계산기 (삼시확·HTS 50%~60% 원값 기준폭 + 돌파고점 + F존 + 고점~저점 타점)
         // =========================================================================
 
         let isManualWidth = false;
@@ -1320,7 +1436,8 @@
             const widthRaw = document.getElementById('calc-width').value.replace(/[^0-9.-]/g, '');
             const parsedWidth = parseFloat(widthRaw);
             const safeParsedWidth = Number.isFinite(parsedWidth) ? parsedWidth : 0;
-            const widthPct = (!isManualWidth && autoWidthRaw !== null && widthRaw !== '') ? autoWidthRaw : safeParsedWidth;
+            const isAutoApplied = (!isManualWidth && autoWidthRaw !== null && widthRaw !== '');
+            const widthPct = isAutoApplied ? autoWidthRaw : safeParsedWidth;
 
             // 1. 단기 반등 타점
             if (lowestPrice > 0) {
@@ -1343,7 +1460,7 @@
                 document.getElementById('out-7p').innerText = '0원';
             }
 
-            // 2. 삼시확 매도 타점 (매도: false)
+            // 2-1. 삼시확 매도 타점 (매도: false)
             if (highPrice > 0 && lowestPrice > 0 && highPrice > lowestPrice) {
                 const dropRange = highPrice - lowestPrice;
                 const price25p = adjustPrice(lowestPrice + (dropRange * 0.25), false);
@@ -1360,6 +1477,24 @@
                 document.getElementById('out-33p').innerText = '0원';
                 document.getElementById('out-50p').innerText = '0원';
                 document.getElementById('out-66p').innerText = '0원';
+            }
+
+            // 2-2. 돌파고점 (최저점 무관: 고점 × (1 + 기본폭/100), 인근 아래 호가 보정)
+            const breakoutValEl = document.getElementById('out-breakout');
+            const breakoutSubEl = document.getElementById('out-breakout-sub');
+            const widthModeText = isAutoApplied ? '자동' : '수동';
+
+            if (highPrice > 0 && widthPct > 0) {
+                const breakoutPrice = adjustPrice(highPrice * (1 + (widthPct / 100)), false);
+                breakoutValEl.innerText = formatNumber(breakoutPrice) + '원';
+                breakoutSubEl.innerText = `+${parseFloat(widthPct.toFixed(2))}% (${widthModeText})`;
+            } else {
+                breakoutValEl.innerText = '0원';
+                if (widthPct > 0) {
+                    breakoutSubEl.innerText = `+${parseFloat(widthPct.toFixed(2))}% (${widthModeText}) · 고점 대기`;
+                } else {
+                    breakoutSubEl.innerText = '고점·기본폭 입력 대기';
+                }
             }
 
             // 3. F존 매수 타점 (기준고가 대비 B1~M5, 매수: true)
@@ -1406,9 +1541,71 @@
             }
         }
 
+        // =========================================================================
+        // [Module 4] 타점 가격 원클릭 클립보드 복사 (오프라인 file:// 및 모바일 폴백 포함)
+        // =========================================================================
+
+        function fallbackCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            textarea.setSelectionRange(0, text.length);
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
+            }
+            document.body.removeChild(textarea);
+            return ok;
+        }
+
+        function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text)
+                    .then(() => true)
+                    .catch(() => fallbackCopyText(text));
+            }
+            return Promise.resolve(fallbackCopyText(text));
+        }
+
+        function triggerCopyFeedback(box) {
+            if (!box) return;
+            if (box._copyTimer) {
+                clearTimeout(box._copyTimer);
+            }
+            box.classList.add('copied');
+            box._copyTimer = setTimeout(() => {
+                box.classList.remove('copied');
+                box._copyTimer = null;
+            }, 900);
+        }
+
+        function initOutBoxCopy() {
+            document.querySelectorAll('.calc-outputs .out-box').forEach(box => {
+                box.setAttribute('title', '클릭하여 가격 숫자 복사');
+                box.addEventListener('click', () => {
+                    const valEl = box.querySelector('.out-box-val');
+                    if (!valEl) return;
+                    const numericVal = unformatNumber(valEl.innerText);
+                    if (!numericVal || numericVal <= 0) return;
+                    const plainDigits = String(Math.round(numericVal));
+                    copyTextToClipboard(plainDigits).then(ok => {
+                        if (ok) triggerCopyFeedback(box);
+                    });
+                });
+            });
+        }
+
         // 시스템 초기화
         window.onload = () => {
             addBuyRow();
+            initOutBoxCopy();
         };
     </script>
 </body>
